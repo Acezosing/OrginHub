@@ -4763,7 +4763,10 @@ local TitleLogo = self:CreateInstance("ImageLabel", {
 	Size = UDim2.fromOffset(26,26);
 	BackgroundTransparency = 1;
 });
-TitleLogo.Image = getcustomasset("Hydrogen/logo2.png");
+-- Use the same freshly downloaded avatar as the title-bar icon (the H in the screenshot).
+pcall(function()
+    TitleLogo.Image = getcustomasset(LOGO_PATH)
+end)
 
 Title.Position = UDim2.new(0, 5 + TitleLogo.AbsoluteSize.X + 4, 0, 9);
 

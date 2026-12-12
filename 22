@@ -24,11 +24,6 @@ local NewNumberSequenceKeypoint = NumberSequenceKeypoint.new;
 local LOGO_PATH = "Hydrogen/logo2.png"
 local LOGO_URL  = "https://raw.githubusercontent.com/ExtroDevGit/Coincide-UI/main/logo2.png"
 
--- Roblox can't play GIFs, so the spinning logo is a sprite sheet: 75 frames of 64x64, 10 per row, 25 fps
-local SPIN_PATH = "Hydrogen/christmas_h_spin_sheet.png"
-local SPIN_URL = "https://raw.githubusercontent.com/Acezosing/dwwwwwwwwwwwwwwww/main/christmas_h_spin_sheet.png"
-local SPIN_SHEET = { Frames = 75; Columns = 10; Cell = 64; Fps = 25; };
-
 local Fetching = {}
 local function Download(Path, Url, Name)
     if isfile(Path) or Fetching[Path] then return end
@@ -49,7 +44,6 @@ end
 local function int()
     if not isfolder("Hydrogen") then makefolder("Hydrogen") end
     Download(LOGO_PATH, LOGO_URL, "logo")
-    Download(SPIN_PATH, SPIN_URL, "spinning logo")
 end
 
 int();
@@ -5559,33 +5553,11 @@ function Library:Watermark(Opts)
 		BackgroundTransparency = 1;
 	});
 
-	-- the normal logo shows until the spin sheet is on disk, then the sheet plays one frame at a time
-	pcall(function() Logo.Image = getcustomasset(LOGO_PATH); end);
-	local SpinStep;
-	task.spawn(function()
-		local Waited = 0;
-		while not isfile(SPIN_PATH) and Waited < 15 do
-			Waited = Waited + task.wait(0.25);
-		end
-		if not Logo.Parent or not isfile(SPIN_PATH) then return end;
-
-		local Ok, Asset = pcall(getcustomasset, SPIN_PATH);
-		if not Ok or not Asset then return end;
-
-		local Cell = SPIN_SHEET.Cell;
-		Logo.Image = Asset;
-		Logo.ImageRectSize = Vector2.new(Cell, Cell);
-		Logo.ImageRectOffset = Vector2.new(0, 0);
-
-		local Clock, Shown = 0, 0;
-		SpinStep = Library:FrameStep(function(Dt)
-			if not Logo.Parent or not Gui.Enabled then return end;
-			Clock = (Clock + Dt * SPIN_SHEET.Fps) % SPIN_SHEET.Frames;
-			local Frame = math.floor(Clock);
-			if Frame == Shown then return end;
-			Shown = Frame;
-			Logo.ImageRectOffset = Vector2.new((Frame % SPIN_SHEET.Columns) * Cell, math.floor(Frame / SPIN_SHEET.Columns) * Cell);
-		end);
+	-- Static logo (no spin animation)
+	pcall(function()
+		Logo.Image = getcustomasset(LOGO_PATH)
+		Logo.ImageRectSize = Vector2.new(0, 0)
+		Logo.ImageRectOffset = Vector2.new(0, 0)
 	end);
 
 	local Lbl = self:CreateInstance("TextLabel", {
@@ -5611,11 +5583,6 @@ function Library:Watermark(Opts)
 		Lbl.Text = tostring(NewText);
 	end;
 	function Obj:Destroy()
-		if SpinStep then
-			local Index = table.find(Library._FrameSteppers, SpinStep);
-			if Index then table.remove(Library._FrameSteppers, Index); end;
-			SpinStep = nil;
-		end
 		Gui:Destroy();
 	end;
 

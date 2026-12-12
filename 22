@@ -22,27 +22,41 @@ local NewNumberSequence = NumberSequence.new;
 local NewNumberSequenceKeypoint = NumberSequenceKeypoint.new;
 
 local LOGO_PATH = "Hydrogen/avatar.png"
+-- Замени эту ссылку на прямую ссылку на новую PNG/JPG-картинку.
 local LOGO_URL  = "https://raw.githubusercontent.com/Acezosing/OrginHub/1dc9c854440fe562198ce3168d4f82a387e27252/98c78a6a-0626-451f-babf-8533ca6a5a06.png"
 
-local Fetching = {}
+-- Принудительно обновляем файл при каждом запуске: старый avatar.png больше
+-- не блокирует загрузку новой картинки. Загрузка синхронная, чтобы UI не успел
+-- прочитать старый файл до завершения скачивания.
 local function Download(Path, Url, Name)
-    if isfile(Path) or Fetching[Path] then return end
-    Fetching[Path] = true
-
-    task.spawn(function()
-        local ok, data = pcall(function()
-            return game:HttpGet(Url)
-        end)
-        if ok and type(data) == "string" and #data > 0 then
-            pcall(writefile, Path, data)
-            print("downloaded " .. Name)
-        end
-        Fetching[Path] = nil
+    local ok, data = pcall(function()
+        return game:HttpGet(Url)
     end)
+
+    if not ok or type(data) ~= "string" or #data == 0 then
+        warn("[OriginHub] Не удалось скачать " .. tostring(Name) .. "; будет использована старая картинка, если она есть.")
+        return false
+    end
+
+    local saved, err = pcall(function()
+        writefile(Path, data)
+    end)
+
+    if not saved then
+        warn("[OriginHub] Не удалось сохранить " .. tostring(Name) .. ": " .. tostring(err))
+        return false
+    end
+
+    print("[OriginHub] Обновлена картинка: " .. tostring(Name))
+    return true
 end
 
 local function int()
-    if not isfolder("Hydrogen") then makefolder("Hydrogen") end
+    pcall(function()
+        if not isfolder("Hydrogen") then
+            makefolder("Hydrogen")
+        end
+    end)
     Download(LOGO_PATH, LOGO_URL, "logo")
 end
 

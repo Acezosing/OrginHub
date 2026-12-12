@@ -21,8 +21,8 @@ local NewColorSequenceKeypoint = ColorSequenceKeypoint.new;
 local NewNumberSequence = NumberSequence.new;
 local NewNumberSequenceKeypoint = NumberSequenceKeypoint.new;
 
-local LOGO_PATH = "Hydrogen/logo2.png"
-local LOGO_URL  = "https://raw.githubusercontent.com/ExtroDevGit/Coincide-UI/main/logo2.png"
+local LOGO_PATH = "Hydrogen/avatar.png"
+local LOGO_URL  = "https://raw.githubusercontent.com/Acezosing/OrginHub/1dc9c854440fe562198ce3168d4f82a387e27252/98c78a6a-0626-451f-babf-8533ca6a5a06.png"
 
 local Fetching = {}
 local function Download(Path, Url, Name)

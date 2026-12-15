@@ -21,29 +21,8 @@ local NewColorSequenceKeypoint = ColorSequenceKeypoint.new;
 local NewNumberSequence = NumberSequence.new;
 local NewNumberSequenceKeypoint = NumberSequenceKeypoint.new;
 
-local LOGO_PATH = "Hydrogen/avatar.png"
-local LOGO_URL  = "https://raw.githubusercontent.com/Acezosing/OrginHub/1dc9c854440fe562198ce3168d4f82a387e27252/98c78a6a-0626-451f-babf-8533ca6a5a06.png"
-
-local Fetching = {}
-local function Download(Path, Url, Name)
-    if isfile(Path) or Fetching[Path] then return end
-    Fetching[Path] = true
-
-    task.spawn(function()
-        local ok, data = pcall(function()
-            return game:HttpGet(Url)
-        end)
-        if ok and type(data) == "string" and #data > 0 then
-            pcall(writefile, Path, data)
-            print("downloaded " .. Name)
-        end
-        Fetching[Path] = nil
-    end)
-end
-
 local function int()
-    if not isfolder("Hydrogen") then makefolder("Hydrogen") end
-    Download(LOGO_PATH, LOGO_URL, "logo")
+    if not isfolder("Hydrogen") then pcall(makefolder, "Hydrogen") end
 end
 
 int();
@@ -114,23 +93,6 @@ function Library:GetVersion()
 	return Library.Version or "Unknown"
 end
 
-Library.LogoUrl = LOGO_URL
-
--- The download at the top of the file runs in the background, so on a fresh install the logo isn't
--- on disk yet when the loader needs it. This fetches it right away if missing; returns data or nil, never errors.
-function Library:EnsureLogo()
-	local Path = "Hydrogen/logo2.png"
-	pcall(function()
-		if not isfolder("Hydrogen") then makefolder("Hydrogen") end
-		if not isfile(Path) then
-			writefile(Path, game:HttpGet(Library.LogoUrl))
-			print("downloaded logo")
-		end
-	end)
-	local Ok, Data = pcall(function() return isfile(Path) and readfile(Path) or nil end)
-	return Ok and Data or nil
-end
-
 print(Library:GetVersion())
 
 do
@@ -159,15 +121,6 @@ Library.Requirements = {
 		if not isfolder("Hydrogen") then pcall(makefolder, "Hydrogen") end
 		return isfolder("Hydrogen")
 	end },
-	{ 2,  "logo download",     function()
-		if isfile("Hydrogen/logo2.png") then return true end
-		local ok, data = pcall(game.HttpGet, game, Library.LogoUrl)
-		if not ok or type(data) ~= "string" or #data == 0 then return false end
-		pcall(writefile, "Hydrogen/logo2.png", data)   -- whether it saved is code 3's test
-		print("downloaded logo")
-		return true
-	end },
-	{ 3,  "logo save",         function() return isfile("Hydrogen/logo2.png") end },
 }
 
 -- what a code means, for the crash screen: Library.FailReasonText[4] == "hookmetamethod"
@@ -189,14 +142,13 @@ local function check()
 end
 
 function CreateLoader(Title, WindowSize)
+    WindowSize = WindowSize or Vector2.new(320, 330)
     local Camera = Workspace.CurrentCamera
-
-
     local Drawings = {}
-    
 
-    local MiddleX = (Camera.ViewportSize.X / 2) - (WindowSize.X / 2)
-    local MiddleY = (Camera.ViewportSize.Y / 2) - (WindowSize.Y / 2)
+    local ViewSize = Camera.ViewportSize
+    local MiddleX = (ViewSize.X / 2) - (WindowSize.X / 2)
+    local MiddleY = (ViewSize.Y / 2) - (WindowSize.Y / 2)
 
     local WindowOutline = Drawing.new("Square")
     WindowOutline.Size = WindowSize
@@ -206,161 +158,145 @@ function CreateLoader(Title, WindowSize)
     WindowOutline.Filled = true
     WindowOutline.Position = Vector2.new(MiddleX, MiddleY)
     table.insert(Drawings, WindowOutline)
-    
 
     local WindowOutlineBorder = Drawing.new("Square")
-    WindowOutlineBorder.Size = Vector2.new(WindowOutline.Size.X - 2, WindowOutline.Size.Y - 2)
-    WindowOutlineBorder.Position = Vector2.new(WindowOutline.Position.X + 1, WindowOutline.Position.Y + 1)
+    WindowOutlineBorder.Size = Vector2.new(WindowSize.X - 2, WindowSize.Y - 2)
+    WindowOutlineBorder.Position = Vector2.new(MiddleX + 1, MiddleY + 1)
     WindowOutlineBorder.Thickness = 0
     WindowOutlineBorder.Color = Color3.fromHex("#7885f5")
     WindowOutlineBorder.Visible = true
     WindowOutlineBorder.Filled = true
     table.insert(Drawings, WindowOutlineBorder)
-    
 
     local WindowFrame = Drawing.new("Square")
-    WindowFrame.Size = Vector2.new(WindowOutlineBorder.Size.X - 2, WindowOutlineBorder.Size.Y - 2)
-    WindowFrame.Position = Vector2.new(WindowOutlineBorder.Position.X + 1, WindowOutlineBorder.Position.Y + 1)
+    WindowFrame.Size = Vector2.new(WindowSize.X - 4, WindowSize.Y - 4)
+    WindowFrame.Position = Vector2.new(MiddleX + 2, MiddleY + 2)
     WindowFrame.Thickness = 0
-    WindowFrame.Transparency = 1
     WindowFrame.Color = Color3.fromHex("#191919")
     WindowFrame.Visible = true
     WindowFrame.Filled = true
     table.insert(Drawings, WindowFrame)
-    
 
     local WindowTitle = Drawing.new("Text")
     WindowTitle.Font = Drawing.Fonts.Plex
     WindowTitle.Size = 13
     WindowTitle.Color = Color3.fromHex("#e8e8e8")
     WindowTitle.Text = Title
-    WindowTitle.Position = Vector2.new(WindowFrame.Position.X + (WindowFrame.Size.X / 2), WindowOutlineBorder.Position.Y + 8)
+    WindowTitle.Position = Vector2.new(MiddleX + WindowSize.X / 2, MiddleY + 10)
     WindowTitle.Visible = true
     WindowTitle.Center = true
     WindowTitle.Outline = false
     table.insert(Drawings, WindowTitle)
-    
 
     local WindowText = Drawing.new("Text")
     WindowText.Font = Drawing.Fonts.Plex
     WindowText.Size = 13
     WindowText.Color = Color3.fromHex("#e8e8e8")
+    WindowText.Position = Vector2.new(MiddleX + WindowSize.X / 2, MiddleY + WindowSize.Y - 40)
     WindowText.Visible = true
     WindowText.Center = true
     WindowText.Outline = false
     table.insert(Drawings, WindowText)
-    
 
     local SliderInline = Drawing.new("Square")
-    SliderInline.Size = Vector2.new(205, 15)
+    SliderInline.Size = Vector2.new(WindowSize.X - 40, 10)
+    SliderInline.Position = Vector2.new(MiddleX + 20, MiddleY + WindowSize.Y - 22)
     SliderInline.Color = Color3.fromHex("#323232")
-    SliderInline.Transparency = 0.75
+    SliderInline.Transparency = 0.25
     SliderInline.Thickness = 0
     SliderInline.Visible = true
     SliderInline.Filled = true
     table.insert(Drawings, SliderInline)
-    
-
-    local SliderOutline = Drawing.new("Square")
-    SliderOutline.Size = Vector2.new(SliderInline.Size.X - 2, SliderInline.Size.Y - 2)
-    SliderOutline.Color = Color3.fromHex("#000005")
-    SliderOutline.Transparency = 0.5
-    SliderOutline.Thickness = 0
-    SliderOutline.Visible = true
-    SliderOutline.Filled = true
-    table.insert(Drawings, SliderOutline)
 
     local SliderFrame = Drawing.new("Square")
+    SliderFrame.Position = Vector2.new(MiddleX + 21, MiddleY + WindowSize.Y - 21)
+    SliderFrame.Size = Vector2.new(0, 8)
     SliderFrame.Color = Color3.fromHex("#7885f5")
-    SliderFrame.Transparency = 0.75
+    SliderFrame.Transparency = 0.5
     SliderFrame.Thickness = 0
     SliderFrame.Visible = true
     SliderFrame.Filled = true
     table.insert(Drawings, SliderFrame)
-    
 
-local MiddleIcon = Drawing.new("Image");
-MiddleIcon.Size = Vector2.new(185, 185);
-MiddleIcon.Rounding = 5;
-MiddleIcon.Transparency = 1;
-MiddleIcon.Visible = true;
-LogoData = Library:EnsureLogo();   -- the loader shows before check() runs, so it fetches the logo itself
-if LogoData then MiddleIcon.Data = LogoData end;
-table.insert(Drawings, MiddleIcon);
+    local Steps = {
+        { Name = "Initializing", Delay = 0.25 },
+        { Name = "Checking Executor", Delay = 0.35 },
+        { Name = "Loading Sounds", Delay = 0.5 },
+        { Name = "Loading GUI", Delay = 0.55 },
+        { Name = "Loading Anti-Cheat", Delay = 0.5 },
+        { Name = "Checking Game", Delay = 0.3 },
+        { Name = "Loading Assets", Delay = 0.35 },
+        { Name = "Authenticating", Delay = 0.4 },
+    }
+    local Max = #Steps + 1
 
-SliderInline.Position = Vector2.new(
-	WindowOutline.Position.X + (WindowOutline.Size.X / 2) - (SliderOutline.Size.X / 2), 
-	(WindowOutline.Position.Y + WindowOutline.Size.Y) - 30
-);
-SliderOutline.Position = Vector2.new(SliderInline.Position.X + 1, SliderInline.Position.Y + 1);
-SliderFrame.Position = Vector2.new(SliderInline.Position.X + 1, SliderInline.Position.Y + 1);
-WindowText.Position = Vector2.new(WindowFrame.Position.X + (WindowFrame.Size.X / 2), SliderInline.Position.Y - 16);
-MiddleIcon.Position = Vector2.new(
-	WindowOutline.Position.X + (WindowOutline.Size.X / 2) - (MiddleIcon.Size.X / 2), 
-	WindowOutline.Position.Y + (WindowOutline.Size.Y / 2) - (MiddleIcon.Size.Y / 2) - 15
-);
-MiddleIcon.Transparency = 1;
-
-
-
-    local Max = 2
-    local function SetText(Val, Txt)
-        SliderFrame.Size = Vector2.new(
-            ((SliderInline.Size.X - 2) / (Max / math.clamp(Val, 0, Max))), 
-            SliderInline.Size.Y - 2
-        )
-        WindowText.Text = Txt
+    local function SetProgress(Val, Txt)
+        Val = math.clamp(Val, 0, Max)
+        SliderFrame.Size = Vector2.new((SliderInline.Size.X - 2) * (Val / Max), SliderInline.Size.Y - 2)
+        if Txt then WindowText.Text = Txt end
     end
-    
 
-    SetText(0.3, "UI Initialization [ Downloading ]")
-    wait(0.2)
+    local StepTexts = {}
+    local ListTop = WindowFrame.Position.Y + 42
+    local LineH = 22
+    for i, Step in ipairs(Steps) do
+        local TextDraw = Drawing.new("Text")
+        TextDraw.Font = Drawing.Fonts.Plex
+        TextDraw.Size = 13
+        TextDraw.Color = Color3.fromHex("#6b6b6b")
+        TextDraw.Text = "[  ] " .. Step.Name
+        TextDraw.Position = Vector2.new(WindowFrame.Position.X + 24, ListTop + (i - 1) * LineH)
+        TextDraw.Visible = true
+        TextDraw.Center = false
+        TextDraw.Outline = false
+        table.insert(Drawings, TextDraw)
+        StepTexts[i] = TextDraw
+    end
 
-    local function DownloadImage(Path, Url)
-        if isfile(Path) then
-            return readfile(Path)
-        else
-            local Data = game:HttpGet(Url)
-            writefile(Path, Data)
-            return Data
+    local function RemoveAll()
+        for _, D in ipairs(Drawings) do
+            pcall(function() D:Remove() end)
         end
+        Drawings = {}
     end
-    
 
-    SetText(0.5, "Checking Assets")
-	local c = check()
-	if c == false then
-		SetText(1, "Asset Check Function Returned False.")
-		getgenv().finishedloader = false
-		getgenv().loadererror = true
-		wait(3.5)
-		SetText(1.1, "Hydrogen will exit now.")
-		wait(2.5)
-   		task.wait(1)
-    	for _, Drawing in ipairs(Drawings) do
-        Drawing:Remove()
-    	end
-	end
-    task.wait(0.5)
-    SetText(1, "Checking Executor")
-    task.wait(0.5)
-    SetText(1.2, "Checking Game")
-    task.wait(0.3)
-	SetText(1.45, "Checking Script")
+    SetProgress(0, "Starting...")
     task.wait(0.2)
-	SetText(1.55, "[ Authenticating ]")
-    task.wait(0.15)
-    SetText(2, "Finished")
-	getgenv().finishedloader = true
-    
-    task.wait(1.2)
-    for _, Drawing in ipairs(Drawings) do
-        Drawing:Remove()
+
+    for i, Step in ipairs(Steps) do
+        StepTexts[i].Color = Color3.fromHex("#e8e8e8")
+        StepTexts[i].Text = "[..] " .. Step.Name
+        SetProgress(i - 1, Step.Name .. "...")
+        task.wait(Step.Delay)
+
+        if Step.Name == "Checking Game" then
+            local c = check()
+            if c == false then
+                StepTexts[i].Color = Color3.fromHex("#ff5c5c")
+                StepTexts[i].Text = "[!!] " .. Step.Name
+                SetProgress(i - 1, "Check failed: " .. tostring(getgenv().failreasontext or "unknown"))
+                getgenv().finishedloader = false
+                getgenv().loadererror = true
+                task.wait(3.0)
+                SetProgress(i - 1, "Hydrogen will exit now.")
+                task.wait(2.0)
+                RemoveAll()
+                return
+            end
+        end
+
+        StepTexts[i].Color = Color3.fromHex("#7ee787")
+        StepTexts[i].Text = "[OK] " .. Step.Name
+        SetProgress(i, Step.Name)
     end
+
+    SetProgress(Max, "Finished")
+    getgenv().finishedloader = true
+    task.wait(1.2)
+    RemoveAll()
 end
 
-
-CreateLoader("Hydrogen", Vector2.new(300, 300))
+CreateLoader("Hydrogen", Vector2.new(320, 330))
 end
 
 function Library:RegisterAccentGradient(Gradient)
@@ -756,17 +692,7 @@ function Library:Resizable(TargetFrame, Minimum, Maximum)
 end;
 
 function Library:AddGlowing(frame,color,transparency)
-	local glow = Instance.new("ImageLabel", frame);
-	glow.Name = "GlowEffect";
-	glow.Image = "rbxassetid://18245826428";
-	glow.ScaleType = Enum.ScaleType.Slice;
-	glow.SliceCenter = Rect.new(10, 10, 60, 60);
-	glow.ImageColor3 = color;
-	glow.ImageTransparency = transparency;
-	glow.BackgroundTransparency = 1;
-	glow.Size = UDim2.new(1, 40, 1, 40);
-	glow.Position = UDim2.new(0, -10, 0, -20);
-	glow.ZIndex = -1;
+	-- images removed: no glow image
 end
 
 function Library:AddGlowingV2(frame,color,transparency)
@@ -1409,16 +1335,6 @@ local function BuildSection(Host, SecOpts)
 				BackgroundColor3 = Color3.fromRGB(255, 255, 255);
 				BorderSizePixel  = 0;
 			});
-			Library:CreateInstance("ImageLabel", {
-				Parent                 = SwHandle;
-				Size                   = UDim2.new(1, 0, 1, 0);
-				BackgroundTransparency = 1;
-				BorderSizePixel        = 0;
-				Image                  = "rbxassetid://18274452449";
-				ScaleType              = Enum.ScaleType.Tile;
-				TileSize               = UDim2.new(0, 6, 0, 6);
-				ZIndex                 = 2;
-			});
 			local SwFill = Library:CreateInstance("Frame", {
 				Parent                 = SwHandle;
 				Size                   = UDim2.new(1, 0, 1, 0);
@@ -1770,23 +1686,6 @@ local function BuildSection(Host, SecOpts)
 				Color           = Color3.fromHex("000105");
 				Thickness       = 1;
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
-			});
-			local AlphaCheckers = Library:CreateInstance("ImageLabel", {
-				Parent                 = AlphaArea;
-				Size                   = UDim2.new(1, 0, 1, 0);
-				BackgroundTransparency = 1;
-				BorderSizePixel        = 0;
-				Image                  = "rbxassetid://18274452449";
-				ScaleType              = Enum.ScaleType.Tile;
-				TileSize               = UDim2.new(0, 6, 0, 6);
-			});
-			Library:CreateInstance("UIGradient", {
-				Parent       = AlphaCheckers;
-				Rotation     = 270;
-				Transparency = NewNumberSequence({
-					NewNumberSequenceKeypoint(0, 0);
-					NewNumberSequenceKeypoint(1, 1);
-				});
 			});
 			local AlphaMarker = Library:CreateInstance("Frame", {
 				Parent           = AlphaArea;
@@ -2681,17 +2580,6 @@ end;
 			BackgroundColor3 = Color3.fromRGB(255, 255, 255);
 			BorderSizePixel  = 0;
 		});
-		Library:CreateInstance("ImageLabel", {
-			Name             = "Checkers";
-			Parent           = SwatchHandle;
-			Size             = UDim2.new(1, 0, 1, 0);
-			BackgroundTransparency = 1;
-			BorderSizePixel  = 0;
-			Image            = "rbxassetid://18274452449";
-			ScaleType        = Enum.ScaleType.Tile;
-			TileSize         = UDim2.new(0, 6, 0, 6);
-			ZIndex           = 2;
-		});
 		local SwatchFill = Library:CreateInstance("Frame", {
 			Name                   = "Fill";
 			Parent                 = SwatchHandle;
@@ -3341,25 +3229,6 @@ end;
 			Color           = Color3.fromHex("000105");
 			Thickness       = 1;
 			ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
-		});
-		local AlphaCheckers = Library:CreateInstance("ImageLabel", {
-			Name                   = "Checkers";
-			Parent                 = AlphaArea;
-			Size                   = UDim2.new(1, 0, 1, 0);
-			BackgroundTransparency = 1;
-			BorderSizePixel        = 0;
-			Image                  = "rbxassetid://18274452449";
-			ScaleType              = Enum.ScaleType.Tile;
-			TileSize               = UDim2.new(0, 6, 0, 6);
-			ZIndex                 = 56;
-		});
-		Library:CreateInstance("UIGradient", {
-			Parent       = AlphaCheckers;
-			Rotation     = 270;
-			Transparency = NewNumberSequence({
-				NewNumberSequenceKeypoint(0, 0);
-				NewNumberSequenceKeypoint(1, 1);
-			});
 		});
 		local AlphaMarker = Library:CreateInstance("Frame", {
 			Name             = "Marker";
@@ -4741,17 +4610,7 @@ function Library:Window(Opts)
 	});
 	if ProggyCleanFont then Title.FontFace = ProggyCleanFont end;
 
-local TitleLogo = self:CreateInstance("ImageLabel", {
-	Name = "TitleLogo";
-	Parent = Outer;
-	AnchorPoint = Vector2.new(0, 0.5);
-	Position = UDim2.new(0, 5, 0, 20);
-	Size = UDim2.fromOffset(26,26);
-	BackgroundTransparency = 1;
-});
-TitleLogo.Image = getcustomasset("Hydrogen/logo2.png");
-
-Title.Position = UDim2.new(0, 5 + TitleLogo.AbsoluteSize.X + 4, 0, 9);
+Title.Position = UDim2.new(0, 6, 0, 9);
 
 	local Content = self:CreateInstance("Frame", {
 		Name             = "Content";
@@ -5542,29 +5401,11 @@ function Library:Watermark(Opts)
 		PaddingRight = UDim.new(0, 10);
 	});
 
-	local Logo = self:CreateInstance("ImageLabel", {
-		Name = "Logo";
-		Parent = Inside;
-		-- 10px box: the H comes out about as tall as the text's capitals, centred in the bar,
-		-- with the same gap to the bar's left edge as to the text
-		Size = UDim2.fromOffset(10, 10);
-		AnchorPoint = Vector2.new(0, 0.5);
-		Position = UDim2.new(0, -1, 0.5, 0);
-		BackgroundTransparency = 1;
-	});
-
-	-- Static logo (no spin animation)
-	pcall(function()
-		Logo.Image = getcustomasset(LOGO_PATH)
-		Logo.ImageRectSize = Vector2.new(0, 0)
-		Logo.ImageRectOffset = Vector2.new(0, 0)
-	end);
-
 	local Lbl = self:CreateInstance("TextLabel", {
 		Name                   = "Label";
 		Parent                 = Inside;
 		AnchorPoint            = Vector2.new(0, 0.5);
-		Position               = UDim2.new(0, 16, 0.5, 0);
+		Position               = UDim2.new(0, 0, 0.5, 0);
 		Size                   = UDim2.new(0, 0, 1, 0);
 		AutomaticSize          = Enum.AutomaticSize.X;
 		BackgroundTransparency = 1;
@@ -7027,21 +6868,6 @@ function Library:_BuildPreview(Parent, Opts)
 		CornerFrames[i] = cf;
 	end;
 
-	local Glow = Library:CreateInstance("ImageLabel", {
-		Name                   = "Glow";
-		Parent                 = Esp;
-		Position               = UDim2.new(0, -23, 0, -23);
-		Size                   = UDim2.new(1, 45, 1, 45);
-		BackgroundTransparency = 1;
-		BorderSizePixel        = 0;
-		Image                  = "rbxassetid://18245826428";
-		ImageColor3            = Color3.fromRGB(255, 255, 255);
-		ImageTransparency      = 0.8;
-		ScaleType              = Enum.ScaleType.Slice;
-		SliceCenter            = Rect.new(Vector2.new(21, 21), Vector2.new(80, 80));
-		Visible                = false;
-	});
-	local GlowGradient = Library:CreateInstance("UIGradient", { Parent = Glow; Rotation = 90 });
 
 	local Healthbar = Library:CreateInstance("Frame", {
 		Name                   = "Healthbar";
@@ -7213,7 +7039,6 @@ function Library:_BuildPreview(Parent, Opts)
 		BoxAccent.Enabled          = Settings.Box and (isNormal or isCircle);
 		BoxAccent.Thickness        = Settings.BoxThickness;
 		Esp.BackgroundTransparency = Settings.Fill and 0 or 1;
-		Glow.Visible               = Settings.Glow;
 		Healthbar.Visible          = Settings.Healthbar;
 		HealthText.Visible         = Settings.HealthbarText;
 		NameLbl.Visible            = Settings.Name;
@@ -7240,14 +7065,6 @@ function Library:_BuildPreview(Parent, Opts)
 			NewColorSequenceKeypoint(0, Settings.BoxColorHigh.Color);
 			NewColorSequenceKeypoint(1, Settings.BoxColorLow.Color);
 		});
-		GlowGradient.Color = NewColorSequence({
-			NewColorSequenceKeypoint(0, Settings.GlowColorHigh.Color);
-			NewColorSequenceKeypoint(1, Settings.GlowColorLow.Color);
-		});
-		GlowGradient.Transparency = NewNumberSequence({
-			NewNumberSequenceKeypoint(0, 1 - Settings.GlowColorHigh.Alpha);
-			NewNumberSequenceKeypoint(1, 1 - Settings.GlowColorLow.Alpha);
-		});
 		HealthGradient.Color = NewColorSequence({
 			NewColorSequenceKeypoint(0,   Settings.HealthHigh.Color);
 			NewColorSequenceKeypoint(0.5, Settings.HealthMid.Color);
@@ -7260,7 +7077,6 @@ function Library:_BuildPreview(Parent, Opts)
 
 		FillGradient.Rotation = Settings.FillRotation;
 		BoxGradient.Rotation  = Settings.BoxRotation;
-		GlowGradient.Rotation = Settings.GlowRotation;
 
 		UpdateCorners();
 		if not Settings.Enabled then Esp.Visible = false end;
@@ -8715,19 +8531,9 @@ function Library:WelcomeUI(Opts)
 	local Header = Row(48);
 	local AvBox  = New("Frame", { Parent = Header; Size = UDim2.fromOffset(48, 48); BackgroundColor3 = BLACK; BorderSizePixel = 0; });
 	local AvEdge = Layer(AvBox, ACCENT, 1);
-	local Avatar = New("ImageLabel", { Parent = Layer(Layer(AvEdge, BLACK, 1), Color3.fromHex("101010"), 0); Size = UDim2.fromScale(1, 1); BackgroundTransparency = 1; Image = ""; ScaleType = Enum.ScaleType.Crop; });
-	if Opts.avatar and tostring(Opts.avatar) ~= "" then
-		Avatar.Image = tostring(Opts.avatar);
-	elseif LP then
-		-- shows right away without yielding; the async call below swaps in the cached url when it returns
-		local Placeholder = "rbxthumb://type=AvatarHeadShot&id=" .. LP.UserId .. "&w=150&h=150";
-		Avatar.Image = Placeholder;
-		task.spawn(function()
-			local Ok, Img = pcall(function() return Players:GetUserThumbnailAsync(LP.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150); end);
-			-- only if nothing else (e.g. a Discord avatar) was set in the meantime
-			if Ok and Img and Img ~= "" and Avatar.Parent and Avatar.Image == Placeholder then Avatar.Image = Img; end
-		end);
-	end
+	local AvInner = Layer(Layer(AvEdge, BLACK, 1), Color3.fromHex("101010"), 0);
+	local AvLetter = Text("TextLabel", { Parent = AvInner; Size = UDim2.fromScale(1, 1); Text = string.upper(string.sub(tostring(F.username or "?"), 1, 1)); TextColor3 = ACCENT; TextXAlignment = Enum.TextXAlignment.Center; });
+	AvLetter.TextSize = 20;
 
 	local GreetLbl = Text("TextLabel", { Parent = Header; Position = UDim2.fromOffset(58, 1);  Size = UDim2.new(1, -58, 0, 14); Text = tostring(F.greeting) .. ","; TextColor3 = DIM; TextXAlignment = Enum.TextXAlignment.Left; });
 	local UserLbl = Text("TextLabel", { Parent = Header; Position = UDim2.fromOffset(58, 15); Size = UDim2.new(1, -58, 0, 14); Text = tostring(F.username); TextColor3 = NAME; TextXAlignment = Enum.TextXAlignment.Left; });
@@ -8969,7 +8775,6 @@ function Library:WelcomeUI(Opts)
 			InfoLbls.server.Text   = tostring(F.server);
 			InfoLbls.executor.Text = tostring(F.executor);
 			if BarFill then BarFill.Size = UDim2.fromScale(Progress, 1); end
-			if New.avatar and tostring(New.avatar) ~= "" then Avatar.Image = tostring(New.avatar); end
 			if New.full_key ~= nil then Opts.full_key = New.full_key; end
 		end);
 	end
@@ -9123,22 +8928,6 @@ getgenv().welcome_ui_save_key = function(K)
 	return true;
 end
 
--- downloads the Discord avatar and returns it as a usable image through Done(asset)
-local function LPAvatar(Url, Done)
-	Url = LPText(Url);
-	if not Url or not writefile or not getcustomasset then return; end
-	task.spawn(function()
-		local Path = "Hydrogen/discord-pfp.png";
-		local Ok = pcall(function()
-			local Clean = Url:gsub("%.webp", ".png"):gsub("%.gif", ".png");
-			writefile(Path, game:HttpGet(Clean));
-		end);
-		if not Ok then return; end
-		local Ok2, Asset = pcall(getcustomasset, Path);
-		if Ok2 and Asset then Done(Asset); end
-	end);
-end
-
 function Library:WelcomeUILuaProt(Read, Extra)
 	local Given = typeof(Extra) == "table" and Extra or {};
 	Extra = {};
@@ -9157,9 +8946,6 @@ function Library:WelcomeUILuaProt(Read, Extra)
 	end
 
 	local Obj = self:WelcomeUI(Gather());
-	if not Extra.avatar then
-		LPAvatar(LastRaw.pfp, function(Asset) Obj.Update({ avatar = Asset }); end);
-	end
 
 	-- live: LuaProt refreshes its counters every 15-30s, time left/server change every second
 	task.spawn(function()
@@ -10340,4 +10126,3 @@ Library:Log("Initialized Hydrogen UI Lib")
 print("rn13")
 print("exit")
 return Library
-end

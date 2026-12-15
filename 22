@@ -185,16 +185,13 @@ function CreateLoader(Title, WindowSize)
         return Tx
     end
 
-    -- soft outer glow layers
-    AddSquare(Vector2.new(MX - 8, MY - 8), Vector2.new(WindowSize.X + 16, WindowSize.Y + 16), ACCENT, 0.92)
-    AddSquare(Vector2.new(MX - 5, MY - 5), Vector2.new(WindowSize.X + 10, WindowSize.Y + 10), ACCENT, 0.82)
-    AddSquare(Vector2.new(MX - 2, MY - 2), Vector2.new(WindowSize.X + 4, WindowSize.Y + 4), ACCENT, 0.64)
-    -- frame
-    AddSquare(Vector2.new(MX, MY), WindowSize, Color3.fromHex("#000005"), 0)
-    AddSquare(Vector2.new(MX + 1, MY + 1), Vector2.new(WindowSize.X - 2, WindowSize.Y - 2), ACCENT, 0.14)
-    AddSquare(Vector2.new(MX + 2, MY + 2), Vector2.new(WindowSize.X - 4, WindowSize.Y - 4), BG_DARK, 0)
-    AddSquare(Vector2.new(MX + 2, MY + 2), Vector2.new(WindowSize.X - 4, WindowSize.Y - 4), BG, 0.7)
-    local TopLine = AddSquare(Vector2.new(MX + 22, MY + 36), Vector2.new(WindowSize.X - 44, 1), ACCENT, 0.3)
+    -- soft outer glow layers (this executor treats Transparency as opacity)
+    AddSquare(Vector2.new(MX - 4, MY - 4), Vector2.new(WindowSize.X + 8, WindowSize.Y + 8), ACCENT, 0.10)
+    AddSquare(Vector2.new(MX - 2, MY - 2), Vector2.new(WindowSize.X + 4, WindowSize.Y + 4), ACCENT, 0.22)
+    -- frame: solid accent border + solid dark background
+    AddSquare(Vector2.new(MX, MY), WindowSize, ACCENT, 1)
+    AddSquare(Vector2.new(MX + 2, MY + 2), Vector2.new(WindowSize.X - 4, WindowSize.Y - 4), BG_DARK, 1)
+    local TopLine = AddSquare(Vector2.new(MX + 22, MY + 36), Vector2.new(WindowSize.X - 44, 1), ACCENT, 0.85)
 
     local TitleParts = string.split(tostring(Title or "Origin Hub"), " ")
     local FirstWord = TitleParts[1] or "Origin"

@@ -142,161 +142,250 @@ local function check()
 end
 
 function CreateLoader(Title, WindowSize)
-    WindowSize = WindowSize or Vector2.new(320, 330)
+    WindowSize = Vector2.new(360, 450)
     local Camera = Workspace.CurrentCamera
     local Drawings = {}
-
     local ViewSize = Camera.ViewportSize
-    local MiddleX = (ViewSize.X / 2) - (WindowSize.X / 2)
-    local MiddleY = (ViewSize.Y / 2) - (WindowSize.Y / 2)
+    local MX = (ViewSize.X / 2) - (WindowSize.X / 2)
+    local MY = (ViewSize.Y / 2) - (WindowSize.Y / 2)
+    local CX = MX + WindowSize.X / 2
+    local ACCENT = Color3.fromHex("#7885f5")
+    local ACCENT_LIGHT = Color3.fromHex("#aeb8ff")
+    local BG = Color3.fromHex("#141418")
+    local BG_DARK = Color3.fromHex("#0f0f12")
+    local GREEN = Color3.fromHex("#7ee787")
+    local RED = Color3.fromHex("#ff5c5c")
+    local GRAY = Color3.fromHex("#6b6b6b")
+    local WHITE = Color3.fromHex("#e8e8e8")
 
-    local WindowOutline = Drawing.new("Square")
-    WindowOutline.Size = WindowSize
-    WindowOutline.Thickness = 0
-    WindowOutline.Color = Color3.fromHex("#000005")
-    WindowOutline.Visible = true
-    WindowOutline.Filled = true
-    WindowOutline.Position = Vector2.new(MiddleX, MiddleY)
-    table.insert(Drawings, WindowOutline)
+    local function AddSquare(Pos, Size, Color, Transparency, Filled)
+        local Sq = Drawing.new("Square")
+        Sq.Position = Pos
+        Sq.Size = Size
+        Sq.Color = Color
+        Sq.Transparency = Transparency or 0
+        Sq.Thickness = 0
+        Sq.Filled = Filled ~= false
+        Sq.Visible = true
+        table.insert(Drawings, Sq)
+        return Sq
+    end
 
-    local WindowOutlineBorder = Drawing.new("Square")
-    WindowOutlineBorder.Size = Vector2.new(WindowSize.X - 2, WindowSize.Y - 2)
-    WindowOutlineBorder.Position = Vector2.new(MiddleX + 1, MiddleY + 1)
-    WindowOutlineBorder.Thickness = 0
-    WindowOutlineBorder.Color = Color3.fromHex("#7885f5")
-    WindowOutlineBorder.Visible = true
-    WindowOutlineBorder.Filled = true
-    table.insert(Drawings, WindowOutlineBorder)
+    local function AddText(Pos, Size, Color, Text, Center, Font)
+        local Tx = Drawing.new("Text")
+        Tx.Font = Font or Drawing.Fonts.Plex
+        Tx.Size = Size
+        Tx.Color = Color
+        Tx.Text = Text
+        Tx.Position = Pos
+        Tx.Center = Center and true or false
+        Tx.Outline = false
+        Tx.Visible = true
+        table.insert(Drawings, Tx)
+        return Tx
+    end
 
-    local WindowFrame = Drawing.new("Square")
-    WindowFrame.Size = Vector2.new(WindowSize.X - 4, WindowSize.Y - 4)
-    WindowFrame.Position = Vector2.new(MiddleX + 2, MiddleY + 2)
-    WindowFrame.Thickness = 0
-    WindowFrame.Color = Color3.fromHex("#191919")
-    WindowFrame.Visible = true
-    WindowFrame.Filled = true
-    table.insert(Drawings, WindowFrame)
+    -- outer glow layers
+    AddSquare(Vector2.new(MX - 6, MY - 6), Vector2.new(WindowSize.X + 12, WindowSize.Y + 12), ACCENT, 0.88)
+    AddSquare(Vector2.new(MX - 3, MY - 3), Vector2.new(WindowSize.X + 6, WindowSize.Y + 6), ACCENT, 0.72)
+    -- frame
+    AddSquare(Vector2.new(MX, MY), WindowSize, Color3.fromHex("#000005"), 0)
+    AddSquare(Vector2.new(MX + 1, MY + 1), Vector2.new(WindowSize.X - 2, WindowSize.Y - 2), ACCENT, 0.15)
+    AddSquare(Vector2.new(MX + 2, MY + 2), Vector2.new(WindowSize.X - 4, WindowSize.Y - 4), BG_DARK, 0)
+    AddSquare(Vector2.new(MX + 2, MY + 2), Vector2.new(WindowSize.X - 4, WindowSize.Y - 4), BG, 0.75)
+    -- top accent line
+    AddSquare(Vector2.new(MX + 20, MY + 34), Vector2.new(WindowSize.X - 40, 1), ACCENT, 0.35)
 
-    local WindowTitle = Drawing.new("Text")
-    WindowTitle.Font = Drawing.Fonts.Plex
-    WindowTitle.Size = 13
-    WindowTitle.Color = Color3.fromHex("#e8e8e8")
-    WindowTitle.Text = Title
-    WindowTitle.Position = Vector2.new(MiddleX + WindowSize.X / 2, MiddleY + 10)
-    WindowTitle.Visible = true
-    WindowTitle.Center = true
-    WindowTitle.Outline = false
-    table.insert(Drawings, WindowTitle)
+    AddText(Vector2.new(CX, MY + 11), 15, ACCENT_LIGHT, string.upper(tostring(Title or "Hydrogen")), true)
+    AddText(Vector2.new(CX, MY + 31), 11, GRAY, "loader  //  v" .. tostring(Library.Version or "1.0"), true)
 
-    local WindowText = Drawing.new("Text")
-    WindowText.Font = Drawing.Fonts.Plex
-    WindowText.Size = 13
-    WindowText.Color = Color3.fromHex("#e8e8e8")
-    WindowText.Position = Vector2.new(MiddleX + WindowSize.X / 2, MiddleY + WindowSize.Y - 40)
-    WindowText.Visible = true
-    WindowText.Center = true
-    WindowText.Outline = false
-    table.insert(Drawings, WindowText)
+    -- spinner: rotating dots around the center
+    local SpinnerCX = CX
+    local SpinnerCY = MY + 84
+    local SpinnerDots = {}
+    local DotCount = 12
+    local DotRadius = 22
+    for i = 1, DotCount do
+        local Dot = AddSquare(Vector2.new(SpinnerCX, SpinnerCY), Vector2.new(5, 5), ACCENT, 0.2)
+        SpinnerDots[i] = Dot
+    end
+    local SpinnerLabel = AddText(Vector2.new(CX, MY + 112), 12, WHITE, "0%", true)
 
-    local SliderInline = Drawing.new("Square")
-    SliderInline.Size = Vector2.new(WindowSize.X - 40, 10)
-    SliderInline.Position = Vector2.new(MiddleX + 20, MiddleY + WindowSize.Y - 22)
-    SliderInline.Color = Color3.fromHex("#323232")
-    SliderInline.Transparency = 0.25
-    SliderInline.Thickness = 0
-    SliderInline.Visible = true
-    SliderInline.Filled = true
-    table.insert(Drawings, SliderInline)
-
-    local SliderFrame = Drawing.new("Square")
-    SliderFrame.Position = Vector2.new(MiddleX + 21, MiddleY + WindowSize.Y - 21)
-    SliderFrame.Size = Vector2.new(0, 8)
-    SliderFrame.Color = Color3.fromHex("#7885f5")
-    SliderFrame.Transparency = 0.5
-    SliderFrame.Thickness = 0
-    SliderFrame.Visible = true
-    SliderFrame.Filled = true
-    table.insert(Drawings, SliderFrame)
-
+    -- steps
     local Steps = {
-        { Name = "Initializing", Delay = 0.25 },
-        { Name = "Checking Executor", Delay = 0.35 },
-        { Name = "Loading Sounds", Delay = 0.5 },
-        { Name = "Loading GUI", Delay = 0.55 },
-        { Name = "Loading Anti-Cheat", Delay = 0.5 },
-        { Name = "Checking Game", Delay = 0.3 },
-        { Name = "Loading Assets", Delay = 0.35 },
-        { Name = "Authenticating", Delay = 0.4 },
+        { Name = "Initializing" },
+        { Name = "Checking Executor" },
+        { Name = "Loading Libraries" },
+        { Name = "Loading Fonts" },
+        { Name = "Loading Sounds" },
+        { Name = "Loading GUI" },
+        { Name = "Building Interface" },
+        { Name = "Loading Anti-Cheat" },
+        { Name = "Loading Keybinds" },
+        { Name = "Loading Config" },
+        { Name = "Loading Themes" },
+        { Name = "Checking Game" },
+        { Name = "Loading Assets" },
+        { Name = "Authenticating" },
+        { Name = "Applying Settings" },
     }
-    local Max = #Steps + 1
-
-    local function SetProgress(Val, Txt)
-        Val = math.clamp(Val, 0, Max)
-        SliderFrame.Size = Vector2.new((SliderInline.Size.X - 2) * (Val / Max), SliderInline.Size.Y - 2)
-        if Txt then WindowText.Text = Txt end
-    end
-
+    local Total = #Steps
     local StepTexts = {}
-    local ListTop = WindowFrame.Position.Y + 42
-    local LineH = 22
+    local ListTop = MY + 138
+    local LineH = 16
     for i, Step in ipairs(Steps) do
-        local TextDraw = Drawing.new("Text")
-        TextDraw.Font = Drawing.Fonts.Plex
-        TextDraw.Size = 13
-        TextDraw.Color = Color3.fromHex("#6b6b6b")
-        TextDraw.Text = "[  ] " .. Step.Name
-        TextDraw.Position = Vector2.new(WindowFrame.Position.X + 24, ListTop + (i - 1) * LineH)
-        TextDraw.Visible = true
-        TextDraw.Center = false
-        TextDraw.Outline = false
-        table.insert(Drawings, TextDraw)
-        StepTexts[i] = TextDraw
+        StepTexts[i] = AddText(Vector2.new(MX + 34, ListTop + (i - 1) * LineH), 12, GRAY, "[  ] " .. Step.Name, false)
     end
+
+    local StatusText = AddText(Vector2.new(CX, MY + WindowSize.Y - 67), 12, WHITE, "Starting...", true)
+    local BarX = MX + 22
+    local BarY = MY + WindowSize.Y - 42
+    local BarW = WindowSize.X - 44
+    AddSquare(Vector2.new(BarX, BarY), Vector2.new(BarW, 8), Color3.fromHex("#000005"), 0.2)
+    AddSquare(Vector2.new(BarX + 1, BarY + 1), Vector2.new(BarW - 2, 6), Color3.fromHex("#2b2b33"), 0)
+    local BarFill = AddSquare(Vector2.new(BarX + 1, BarY + 1), Vector2.new(0, 6), ACCENT, 0)
+    local BarShine = AddSquare(Vector2.new(BarX + 1, BarY + 1), Vector2.new(26, 6), WHITE, 0.45)
+    AddText(Vector2.new(CX, MY + WindowSize.Y - 28), 10, GRAY, "powered by coincidence", true)
+
+    local Connection = nil
+    local Removed = false
 
     local function RemoveAll()
+        if Removed then return end
+        Removed = true
+        if Connection then
+            pcall(function() Connection:Disconnect() end)
+            Connection = nil
+        end
         for _, D in ipairs(Drawings) do
             pcall(function() D:Remove() end)
         end
         Drawings = {}
     end
 
-    SetProgress(0, "Starting...")
-    task.wait(0.2)
+    local Angle = 0
+    local ShownProgress = 0
+    local TargetProgress = 0
+    local ActiveIndex = 1
+    local Failed = false
+    local ShinePos = 0
+    local StepStart = os.clock()
+
+    local function RefreshFrame(Dt)
+        Angle = Angle + Dt * 2.6
+        if Angle > math.pi * 2 then Angle = Angle - math.pi * 2 end
+
+        for i = 1, DotCount do
+            local A = Angle + (i / DotCount) * math.pi * 2
+            local Dot = SpinnerDots[i]
+            Dot.Position = Vector2.new(SpinnerCX + math.cos(A) * DotRadius - 2.5, SpinnerCY + math.sin(A) * DotRadius - 2.5)
+            local Bright = ((i - 1) / DotCount)
+            Dot.Transparency = 0.25 + (1 - Bright) * 0.75
+            if Bright > 0.75 then Dot.Color = ACCENT_LIGHT else Dot.Color = ACCENT end
+        end
+
+        local Diff = TargetProgress - ShownProgress
+        if math.abs(Diff) > 0.001 then
+            ShownProgress = ShownProgress + Diff * math.min(1, Dt * 8)
+        else
+            ShownProgress = TargetProgress
+        end
+
+        local FillW = math.max(0, (BarW - 2) * (ShownProgress / Total))
+        BarFill.Size = Vector2.new(FillW, 6)
+
+        if FillW > 30 then
+            ShinePos = (ShinePos + Dt * 140) % (FillW + 30)
+            BarShine.Visible = true
+            BarShine.Position = Vector2.new(BarX + 1 + ShinePos - 30, BarY + 1)
+        else
+            BarShine.Visible = false
+        end
+
+        local Dots = math.floor((os.clock() - StepStart) * 3) % 4
+        if not Failed and ActiveIndex >= 1 and ActiveIndex <= Total and StepTexts[ActiveIndex] then
+            StepTexts[ActiveIndex].Text = "[..] " .. Steps[ActiveIndex].Name .. string.rep(".", Dots)
+        end
+
+        SpinnerLabel.Text = string.format("%d%%", math.floor(ShownProgress / Total * 100 + 0.5))
+        StatusText.Text = (Failed and "" or (Steps[math.clamp(ActiveIndex, 1, Total)].Name .. "..."))
+    end
+
+    local RenderBind = "HydrogenLoader" .. tostring(math.random(1, 1e9))
+    pcall(function()
+        RunService:BindToRenderStep(RenderBind, Enum.RenderPriority.Last.Value, RefreshFrame)
+    end)
+
+    local OldRemoveAll = RemoveAll
+    RemoveAll = function()
+        pcall(function() RunService:UnbindFromRenderStep(RenderBind) end)
+        OldRemoveAll()
+    end
+
+    TargetProgress = 0.4
+    StatusText.Text = "Starting..."
+    task.wait(0.35)
 
     for i, Step in ipairs(Steps) do
-        StepTexts[i].Color = Color3.fromHex("#e8e8e8")
+        if Removed then break end
+        ActiveIndex = i
+        StepStart = os.clock()
+        StepTexts[i].Color = WHITE
         StepTexts[i].Text = "[..] " .. Step.Name
-        SetProgress(i - 1, Step.Name .. "...")
-        task.wait(Step.Delay)
-
-        if Step.Name == "Checking Game" then
+        TargetProgress = i - 0.5
+        task.wait(0.18 + math.random() * 0.08)
+        if Step.Name == "Initializing" then
+            task.wait(0.15)
+        elseif Step.Name == "Loading Fonts" then
+            task.wait(0.15)
+        elseif Step.Name == "Loading Sounds" then
+            task.wait(0.25)
+        elseif Step.Name == "Loading GUI" then
+            task.wait(0.3)
+        elseif Step.Name == "Building Interface" then
+            task.wait(0.3)
+        elseif Step.Name == "Loading Anti-Cheat" then
+            task.wait(0.3)
+        elseif Step.Name == "Loading Config" then
+            task.wait(0.2)
+        elseif Step.Name == "Checking Game" then
             local c = check()
             if c == false then
-                StepTexts[i].Color = Color3.fromHex("#ff5c5c")
+                Failed = true
+                StepTexts[i].Color = RED
                 StepTexts[i].Text = "[!!] " .. Step.Name
-                SetProgress(i - 1, "Check failed: " .. tostring(getgenv().failreasontext or "unknown"))
+                StatusText.Color = RED
+                StatusText.Text = "Check failed: " .. tostring(getgenv().failreasontext or "unknown")
                 getgenv().finishedloader = false
                 getgenv().loadererror = true
                 task.wait(3.0)
-                SetProgress(i - 1, "Hydrogen will exit now.")
+                StatusText.Text = "Hydrogen will exit now."
                 task.wait(2.0)
                 RemoveAll()
                 return
             end
+        elseif Step.Name == "Authenticating" then
+            task.wait(0.3)
+        elseif Step.Name == "Applying Settings" then
+            task.wait(0.25)
         end
-
-        StepTexts[i].Color = Color3.fromHex("#7ee787")
+        if Removed then break end
+        StepTexts[i].Color = GREEN
         StepTexts[i].Text = "[OK] " .. Step.Name
-        SetProgress(i, Step.Name)
+        TargetProgress = i
     end
 
-    SetProgress(Max, "Finished")
-    getgenv().finishedloader = true
-    task.wait(1.2)
-    RemoveAll()
+    if not Removed then
+        StatusText.Color = GREEN
+        StatusText.Text = "Finished"
+        ActiveIndex = Total
+        TargetProgress = Total
+        task.wait(0.9)
+        RemoveAll()
+    end
 end
 
-CreateLoader("Hydrogen", Vector2.new(320, 330))
+CreateLoader("Hydrogen", Vector2.new(360, 450))
 end
 
 function Library:RegisterAccentGradient(Gradient)

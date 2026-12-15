@@ -185,12 +185,8 @@ function CreateLoader(Title, WindowSize)
         return Tx
     end
 
-    -- soft outer glow layers (this executor treats Transparency as opacity)
-    AddSquare(Vector2.new(MX - 4, MY - 4), Vector2.new(WindowSize.X + 8, WindowSize.Y + 8), ACCENT, 0.10)
-    AddSquare(Vector2.new(MX - 2, MY - 2), Vector2.new(WindowSize.X + 4, WindowSize.Y + 4), ACCENT, 0.22)
-    -- frame: solid accent border + solid dark background
-    AddSquare(Vector2.new(MX, MY), WindowSize, ACCENT, 1)
-    AddSquare(Vector2.new(MX + 2, MY + 2), Vector2.new(WindowSize.X - 4, WindowSize.Y - 4), BG_DARK, 1)
+    -- plain light-black background, no borders, no glow
+    AddSquare(Vector2.new(MX, MY), WindowSize, Color3.fromHex("#17171c"), 1)
     local TopLine = AddSquare(Vector2.new(MX + 22, MY + 36), Vector2.new(WindowSize.X - 44, 1), ACCENT, 0.85)
 
     local TitleParts = string.split(tostring(Title or "Origin Hub"), " ")

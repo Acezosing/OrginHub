@@ -185,17 +185,19 @@ function CreateLoader(Title, WindowSize)
         return Tx
     end
 
-    -- plain light-black background, no borders, no glow
-    -- drawn twice (Transparency 0 and 1) so it is solid in any executor
-    AddSquare(Vector2.new(MX, MY), WindowSize, Color3.fromHex("#17171c"), 0)
-    AddSquare(Vector2.new(MX, MY), WindowSize, Color3.fromHex("#17171c"), 1)
+    -- thin blue outline (like the main GUI) + light-black background
+    -- each drawn twice (Transparency 0 and 1) so it is solid in any executor
+    AddSquare(Vector2.new(MX, MY), WindowSize, ACCENT, 0)
+    AddSquare(Vector2.new(MX, MY), WindowSize, ACCENT, 1)
+    AddSquare(Vector2.new(MX + 1, MY + 1), Vector2.new(WindowSize.X - 2, WindowSize.Y - 2), Color3.fromHex("#17171c"), 0)
+    AddSquare(Vector2.new(MX + 1, MY + 1), Vector2.new(WindowSize.X - 2, WindowSize.Y - 2), Color3.fromHex("#17171c"), 1)
     local TopLine = AddSquare(Vector2.new(MX + 22, MY + 36), Vector2.new(WindowSize.X - 44, 1), ACCENT, 0.85)
 
     local TitleParts = string.split(tostring(Title or "Origin Hub"), " ")
     local FirstWord = TitleParts[1] or "Origin"
     local SecondWord = TitleParts[2] or "Hub"
-    AddText(Vector2.new(CX - 18, MY + 10), 17, WHITE, FirstWord, true)
-    AddText(Vector2.new(CX + 31, MY + 10), 17, RED, SecondWord, true)
+    AddText(Vector2.new(CX - 24, MY + 10), 17, WHITE, FirstWord, true)
+    AddText(Vector2.new(CX + 17, MY + 10), 17, RED, SecondWord, true)
 
     -- loading steps
     local Steps = {

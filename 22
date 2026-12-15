@@ -179,7 +179,8 @@ function CreateLoader(Title, WindowSize)
         Tx.Text = Text
         Tx.Position = Pos
         Tx.Center = Center and true or false
-        Tx.Outline = false
+        Tx.Outline = true
+        pcall(function() Tx.OutlineColor = Color3.fromRGB(0, 0, 0) end)
         Tx.Visible = true
         table.insert(Drawings, Tx)
         return Tx
@@ -187,8 +188,9 @@ function CreateLoader(Title, WindowSize)
 
     -- thin blue outline (like the main GUI) + light-black background
     -- each drawn twice (Transparency 0 and 1) so it is solid in any executor
-    AddSquare(Vector2.new(MX, MY), WindowSize, ACCENT, 0)
-    AddSquare(Vector2.new(MX, MY), WindowSize, ACCENT, 1)
+    local OUTLINE = Color3.fromHex("#5a62a8")
+    AddSquare(Vector2.new(MX, MY), WindowSize, OUTLINE, 0)
+    AddSquare(Vector2.new(MX, MY), WindowSize, OUTLINE, 1)
     AddSquare(Vector2.new(MX + 1, MY + 1), Vector2.new(WindowSize.X - 2, WindowSize.Y - 2), Color3.fromHex("#17171c"), 0)
     AddSquare(Vector2.new(MX + 1, MY + 1), Vector2.new(WindowSize.X - 2, WindowSize.Y - 2), Color3.fromHex("#17171c"), 1)
     local TopLine = AddSquare(Vector2.new(MX + 22, MY + 36), Vector2.new(WindowSize.X - 44, 1), ACCENT, 0.85)
@@ -330,14 +332,14 @@ function CreateLoader(Title, WindowSize)
             end
         end
         if Removed then break end
-        StepTexts[i].Color = GREEN
+        StepTexts[i].Color = Color3.fromHex("#d0d0d8")
         StepTexts[i].Text = "[Load] " .. Step.Name
         TargetProgress = i
     end
 
     if not Removed then
         ActiveIndex = 0
-        StatusText.Color = GREEN
+        StatusText.Color = Color3.fromHex("#d0d0d8")
         StatusText.Text = "Done"
         TargetProgress = Total
         task.wait(0.8)

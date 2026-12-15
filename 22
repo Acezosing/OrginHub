@@ -188,7 +188,7 @@ function CreateLoader(Title, WindowSize)
 
     -- thin blue outline (like the main GUI) + light-black background
     -- each drawn twice (Transparency 0 and 1) so it is solid in any executor
-    local OUTLINE = Color3.fromHex("#5a62a8")
+    local OUTLINE = Color3.fromHex("#3f7fe0")
     AddSquare(Vector2.new(MX, MY), WindowSize, OUTLINE, 0)
     AddSquare(Vector2.new(MX, MY), WindowSize, OUTLINE, 1)
     AddSquare(Vector2.new(MX + 1, MY + 1), Vector2.new(WindowSize.X - 2, WindowSize.Y - 2), Color3.fromHex("#17171c"), 0)

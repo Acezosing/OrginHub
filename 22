@@ -142,7 +142,7 @@ local function check()
 end
 
 function CreateLoader(Title, WindowSize)
-    WindowSize = Vector2.new(360, 450)
+    WindowSize = Vector2.new(380, 470)
     local Camera = Workspace.CurrentCamera
     local Drawings = {}
     local ViewSize = Camera.ViewportSize
@@ -150,13 +150,14 @@ function CreateLoader(Title, WindowSize)
     local MY = (ViewSize.Y / 2) - (WindowSize.Y / 2)
     local CX = MX + WindowSize.X / 2
     local ACCENT = Color3.fromHex("#7885f5")
-    local ACCENT_LIGHT = Color3.fromHex("#aeb8ff")
-    local BG = Color3.fromHex("#141418")
-    local BG_DARK = Color3.fromHex("#0f0f12")
+    local ACCENT_LIGHT = Color3.fromHex("#b8c2ff")
+    local BG = Color3.fromHex("#121216")
+    local BG_DARK = Color3.fromHex("#0d0d10")
     local GREEN = Color3.fromHex("#7ee787")
     local RED = Color3.fromHex("#ff5c5c")
-    local GRAY = Color3.fromHex("#6b6b6b")
-    local WHITE = Color3.fromHex("#e8e8e8")
+    local GRAY = Color3.fromHex("#63636d")
+    local WHITE = Color3.fromHex("#ffffff")
+    local BLACK = Color3.fromHex("#000000")
 
     local function AddSquare(Pos, Size, Color, Transparency, Filled)
         local Sq = Drawing.new("Square")
@@ -186,102 +187,126 @@ function CreateLoader(Title, WindowSize)
     end
 
     -- outer glow layers
-    AddSquare(Vector2.new(MX - 6, MY - 6), Vector2.new(WindowSize.X + 12, WindowSize.Y + 12), ACCENT, 0.88)
-    AddSquare(Vector2.new(MX - 3, MY - 3), Vector2.new(WindowSize.X + 6, WindowSize.Y + 6), ACCENT, 0.72)
+    AddSquare(Vector2.new(MX - 8, MY - 8), Vector2.new(WindowSize.X + 16, WindowSize.Y + 16), ACCENT, 0.9)
+    AddSquare(Vector2.new(MX - 5, MY - 5), Vector2.new(WindowSize.X + 10, WindowSize.Y + 10), ACCENT, 0.8)
+    AddSquare(Vector2.new(MX - 2, MY - 2), Vector2.new(WindowSize.X + 4, WindowSize.Y + 4), ACCENT, 0.62)
     -- frame
     AddSquare(Vector2.new(MX, MY), WindowSize, Color3.fromHex("#000005"), 0)
-    AddSquare(Vector2.new(MX + 1, MY + 1), Vector2.new(WindowSize.X - 2, WindowSize.Y - 2), ACCENT, 0.15)
+    AddSquare(Vector2.new(MX + 1, MY + 1), Vector2.new(WindowSize.X - 2, WindowSize.Y - 2), ACCENT, 0.12)
     AddSquare(Vector2.new(MX + 2, MY + 2), Vector2.new(WindowSize.X - 4, WindowSize.Y - 4), BG_DARK, 0)
-    AddSquare(Vector2.new(MX + 2, MY + 2), Vector2.new(WindowSize.X - 4, WindowSize.Y - 4), BG, 0.75)
-    -- top accent line
-    AddSquare(Vector2.new(MX + 20, MY + 34), Vector2.new(WindowSize.X - 40, 1), ACCENT, 0.35)
+    AddSquare(Vector2.new(MX + 2, MY + 2), Vector2.new(WindowSize.X - 4, WindowSize.Y - 4), BG, 0.72)
+    local TopLine = AddSquare(Vector2.new(MX + 22, MY + 36), Vector2.new(WindowSize.X - 44, 1), ACCENT, 0.3)
 
-    AddText(Vector2.new(CX, MY + 11), 15, ACCENT_LIGHT, string.upper(tostring(Title or "Hydrogen")), true)
-    AddText(Vector2.new(CX, MY + 31), 11, GRAY, "loader  //  v" .. tostring(Library.Version or "1.0"), true)
+    local TitleText = AddText(Vector2.new(CX, MY + 11), 16, ACCENT_LIGHT, string.upper(tostring(Title or "Hydrogen")), true)
+    local SubText = AddText(Vector2.new(CX, MY + 32), 11, GRAY, "loader  //  v" .. tostring(Library.Version or "1.0"), true)
 
     -- spinner: rotating dots around the center
     local SpinnerCX = CX
-    local SpinnerCY = MY + 84
+    local SpinnerCY = MY + 86
     local SpinnerDots = {}
-    local DotCount = 12
-    local DotRadius = 22
+    local DotCount = 14
+    local DotRadius = 21
     for i = 1, DotCount do
-        local Dot = AddSquare(Vector2.new(SpinnerCX, SpinnerCY), Vector2.new(5, 5), ACCENT, 0.2)
-        SpinnerDots[i] = Dot
+        SpinnerDots[i] = AddSquare(Vector2.new(SpinnerCX, SpinnerCY), Vector2.new(5, 5), ACCENT, 0.2)
     end
-    local SpinnerLabel = AddText(Vector2.new(CX, MY + 112), 12, WHITE, "0%", true)
+    local PercentText = AddText(Vector2.new(CX, MY + 113), 13, ACCENT_LIGHT, "0%", true)
+    local DescText = AddText(Vector2.new(CX, MY + 131), 11, GRAY, "Preparing...", true)
 
-    -- steps
+    -- steps with descriptions and durations
     local Steps = {
-        { Name = "Initializing" },
-        { Name = "Checking Executor" },
-        { Name = "Loading Libraries" },
-        { Name = "Loading Fonts" },
-        { Name = "Loading Sounds" },
-        { Name = "Loading GUI" },
-        { Name = "Building Interface" },
-        { Name = "Loading Anti-Cheat" },
-        { Name = "Loading Keybinds" },
-        { Name = "Loading Config" },
-        { Name = "Loading Themes" },
-        { Name = "Checking Game" },
-        { Name = "Loading Assets" },
-        { Name = "Authenticating" },
-        { Name = "Applying Settings" },
+        { Name = "Initializing",        Desc = "Preparing environment",            Duration = 0.30 },
+        { Name = "Checking Executor",   Desc = "Verifying executor functions",     Duration = 0.35 },
+        { Name = "Loading Libraries",   Desc = "Loading core modules",             Duration = 0.40 },
+        { Name = "Loading Fonts",       Desc = "Caching font assets",              Duration = 0.35 },
+        { Name = "Loading Sounds",      Desc = "Preparing sound data",             Duration = 0.42 },
+        { Name = "Loading GUI",         Desc = "Loading interface components",     Duration = 0.42 },
+        { Name = "Building Interface",  Desc = "Building user interface",          Duration = 0.42 },
+        { Name = "Loading Anti-Cheat",  Desc = "Initializing anti-cheat module",   Duration = 0.42 },
+        { Name = "Loading Keybinds",    Desc = "Registering keybinds",             Duration = 0.32 },
+        { Name = "Loading Config",      Desc = "Reading configuration",            Duration = 0.32 },
+        { Name = "Loading Themes",      Desc = "Applying color themes",            Duration = 0.32 },
+        { Name = "Checking Game",       Desc = "Validating game environment",      Duration = 0.38 },
+        { Name = "Loading Assets",      Desc = "Loading script assets",            Duration = 0.36 },
+        { Name = "Authenticating",      Desc = "Authenticating session",           Duration = 0.42 },
+        { Name = "Applying Settings",   Desc = "Applying user settings",           Duration = 0.34 },
+        { Name = "Finalizing",          Desc = "Finalizing startup",               Duration = 0.30 },
     }
     local Total = #Steps
+    local TotalTime = 0
+    for _, Step in ipairs(Steps) do TotalTime = TotalTime + Step.Duration end
+
     local StepTexts = {}
-    local ListTop = MY + 138
-    local LineH = 16
+    local ListTop = MY + 148
+    local LineH = 15
     for i, Step in ipairs(Steps) do
-        StepTexts[i] = AddText(Vector2.new(MX + 34, ListTop + (i - 1) * LineH), 12, GRAY, "[  ] " .. Step.Name, false)
+        StepTexts[i] = AddText(Vector2.new(MX + 30, ListTop + (i - 1) * LineH), 12, GRAY, "[  ] " .. Step.Name, false)
     end
 
-    local StatusText = AddText(Vector2.new(CX, MY + WindowSize.Y - 67), 12, WHITE, "Starting...", true)
-    local BarX = MX + 22
-    local BarY = MY + WindowSize.Y - 42
-    local BarW = WindowSize.X - 44
-    AddSquare(Vector2.new(BarX, BarY), Vector2.new(BarW, 8), Color3.fromHex("#000005"), 0.2)
-    AddSquare(Vector2.new(BarX + 1, BarY + 1), Vector2.new(BarW - 2, 6), Color3.fromHex("#2b2b33"), 0)
-    local BarFill = AddSquare(Vector2.new(BarX + 1, BarY + 1), Vector2.new(0, 6), ACCENT, 0)
-    local BarShine = AddSquare(Vector2.new(BarX + 1, BarY + 1), Vector2.new(26, 6), WHITE, 0.45)
-    AddText(Vector2.new(CX, MY + WindowSize.Y - 28), 10, GRAY, "powered by coincidence", true)
+    -- remaining time: thin black-and-white text right above the progress bar
+    local RemainY = MY + WindowSize.Y - 72
+    local RemainShadow = AddText(Vector2.new(CX + 1, RemainY + 1), 11, BLACK, "", true)
+    local RemainText = AddText(Vector2.new(CX, RemainY), 11, WHITE, "", true)
 
-    local Connection = nil
+    local StatusText = AddText(Vector2.new(CX, MY + WindowSize.Y - 52), 11, GRAY, "Starting...", true)
+
+    local BarX = MX + 22
+    local BarY = MY + WindowSize.Y - 36
+    local BarW = WindowSize.X - 44
+    AddSquare(Vector2.new(BarX - 1, BarY - 1), Vector2.new(BarW + 2, 10), Color3.fromHex("#000005"), 0.2)
+    AddSquare(Vector2.new(BarX, BarY), Vector2.new(BarW, 8), Color3.fromHex("#2b2b33"), 0)
+    local BarFill = AddSquare(Vector2.new(BarX, BarY), Vector2.new(0, 8), ACCENT, 0)
+    local BarShine = AddSquare(Vector2.new(BarX, BarY), Vector2.new(26, 8), WHITE, 0.45)
+    local FooterText = AddText(Vector2.new(CX, MY + WindowSize.Y - 22), 10, GRAY, "powered by coincidence", true)
+
+    local RenderBind = "HydrogenLoader" .. tostring(math.random(1, 1e9))
     local Removed = false
+    local Clock = 0
+    local Angle = 0
+    local ShownProgress = 0
+    local TargetProgress = 0
+    local ActiveIndex = 0
+    local Failed = false
+    local ShinePos = 0
+    local StepStart = 0
+    local StartClock = os.clock()
+
+    local function Mix(A, B, T)
+        T = math.clamp(T, 0, 1)
+        return Color3.new(A.R + (B.R - A.R) * T, A.G + (B.G - A.G) * T, A.B + (B.B - A.B) * T)
+    end
 
     local function RemoveAll()
         if Removed then return end
         Removed = true
-        if Connection then
-            pcall(function() Connection:Disconnect() end)
-            Connection = nil
-        end
+        pcall(function() RunService:UnbindFromRenderStep(RenderBind) end)
         for _, D in ipairs(Drawings) do
             pcall(function() D:Remove() end)
         end
         Drawings = {}
     end
 
-    local Angle = 0
-    local ShownProgress = 0
-    local TargetProgress = 0
-    local ActiveIndex = 1
-    local Failed = false
-    local ShinePos = 0
-    local StepStart = os.clock()
-
     local function RefreshFrame(Dt)
-        Angle = Angle + Dt * 2.6
+        Clock = Clock + Dt
+        Angle = Angle + Dt * 2.8
         if Angle > math.pi * 2 then Angle = Angle - math.pi * 2 end
+
+        -- title and accents smoothly flow between blue and white
+        local WaveTitle = 0.5 + 0.5 * math.sin(Clock * 2.1)
+        local WaveDesc = 0.5 + 0.5 * math.sin(Clock * 2.1 - 0.9)
+        local WaveAccent = 0.5 + 0.5 * math.sin(Clock * 1.7 + 0.5)
+        TitleText.Color = Mix(ACCENT, WHITE, WaveTitle)
+        PercentText.Color = Mix(ACCENT_LIGHT, WHITE, 0.85 - WaveTitle * 0.45)
+        DescText.Color = Mix(ACCENT_LIGHT, WHITE, WaveDesc * 0.8)
+        TopLine.Color = Mix(ACCENT, ACCENT_LIGHT, WaveAccent)
+        BarFill.Color = Mix(ACCENT, ACCENT_LIGHT, WaveAccent)
 
         for i = 1, DotCount do
             local A = Angle + (i / DotCount) * math.pi * 2
             local Dot = SpinnerDots[i]
             Dot.Position = Vector2.new(SpinnerCX + math.cos(A) * DotRadius - 2.5, SpinnerCY + math.sin(A) * DotRadius - 2.5)
             local Bright = ((i - 1) / DotCount)
-            Dot.Transparency = 0.25 + (1 - Bright) * 0.75
-            if Bright > 0.75 then Dot.Color = ACCENT_LIGHT else Dot.Color = ACCENT end
+            Dot.Transparency = 0.2 + (1 - Bright) * 0.78
+            Dot.Color = Mix(ACCENT, WHITE, Bright)
         end
 
         local Diff = TargetProgress - ShownProgress
@@ -291,40 +316,42 @@ function CreateLoader(Title, WindowSize)
             ShownProgress = TargetProgress
         end
 
-        local FillW = math.max(0, (BarW - 2) * (ShownProgress / Total))
-        BarFill.Size = Vector2.new(FillW, 6)
+        local FillW = math.max(0, (BarW) * (ShownProgress / Total))
+        BarFill.Size = Vector2.new(FillW, 8)
 
         if FillW > 30 then
-            ShinePos = (ShinePos + Dt * 140) % (FillW + 30)
+            ShinePos = (ShinePos + Dt * 150) % (FillW + 26)
             BarShine.Visible = true
-            BarShine.Position = Vector2.new(BarX + 1 + ShinePos - 30, BarY + 1)
+            BarShine.Position = Vector2.new(BarX + ShinePos - 26, BarY)
         else
             BarShine.Visible = false
         end
 
-        local Dots = math.floor((os.clock() - StepStart) * 3) % 4
+        local DotsN = math.floor((os.clock() - StepStart) * 3) % 4
         if not Failed and ActiveIndex >= 1 and ActiveIndex <= Total and StepTexts[ActiveIndex] then
-            StepTexts[ActiveIndex].Text = "[..] " .. Steps[ActiveIndex].Name .. string.rep(".", Dots)
+            local Step = Steps[ActiveIndex]
+            StepTexts[ActiveIndex].Text = "[..] " .. Step.Name .. string.rep(".", DotsN)
+            StepTexts[ActiveIndex].Color = Mix(ACCENT_LIGHT, WHITE, 0.5 + 0.5 * math.sin(Clock * 4))
+            DescText.Text = Step.Desc
         end
 
-        SpinnerLabel.Text = string.format("%d%%", math.floor(ShownProgress / Total * 100 + 0.5))
-        StatusText.Text = (Failed and "" or (Steps[math.clamp(ActiveIndex, 1, Total)].Name .. "..."))
+        local Pct = math.floor(ShownProgress / Total * 100 + 0.5)
+        PercentText.Text = tostring(math.clamp(Pct, 0, 100)) .. "%"
+
+        local Remaining = math.max(0, TotalTime - (os.clock() - StartClock))
+        local RemainStr = string.format("Осталось: %.1f сек", Remaining)
+        RemainText.Text = RemainStr
+        RemainShadow.Text = RemainStr
+        StatusText.Text = Failed and "" or ("Загрузка " .. tostring(math.clamp(Pct, 0, 100)) .. "%")
     end
 
-    local RenderBind = "HydrogenLoader" .. tostring(math.random(1, 1e9))
     pcall(function()
         RunService:BindToRenderStep(RenderBind, Enum.RenderPriority.Last.Value, RefreshFrame)
     end)
 
-    local OldRemoveAll = RemoveAll
-    RemoveAll = function()
-        pcall(function() RunService:UnbindFromRenderStep(RenderBind) end)
-        OldRemoveAll()
-    end
-
     TargetProgress = 0.4
     StatusText.Text = "Starting..."
-    task.wait(0.35)
+    task.wait(0.3)
 
     for i, Step in ipairs(Steps) do
         if Removed then break end
@@ -333,41 +360,28 @@ function CreateLoader(Title, WindowSize)
         StepTexts[i].Color = WHITE
         StepTexts[i].Text = "[..] " .. Step.Name
         TargetProgress = i - 0.5
-        task.wait(0.18 + math.random() * 0.08)
-        if Step.Name == "Initializing" then
-            task.wait(0.15)
-        elseif Step.Name == "Loading Fonts" then
-            task.wait(0.15)
-        elseif Step.Name == "Loading Sounds" then
-            task.wait(0.25)
-        elseif Step.Name == "Loading GUI" then
-            task.wait(0.3)
-        elseif Step.Name == "Building Interface" then
-            task.wait(0.3)
-        elseif Step.Name == "Loading Anti-Cheat" then
-            task.wait(0.3)
-        elseif Step.Name == "Loading Config" then
-            task.wait(0.2)
-        elseif Step.Name == "Checking Game" then
-            local c = check()
-            if c == false then
-                Failed = true
-                StepTexts[i].Color = RED
-                StepTexts[i].Text = "[!!] " .. Step.Name
-                StatusText.Color = RED
-                StatusText.Text = "Check failed: " .. tostring(getgenv().failreasontext or "unknown")
-                getgenv().finishedloader = false
-                getgenv().loadererror = true
-                task.wait(3.0)
-                StatusText.Text = "Hydrogen will exit now."
-                task.wait(2.0)
-                RemoveAll()
-                return
+
+        local Chunks = math.max(1, math.floor(Step.Duration / 0.05))
+        for k = 1, Chunks do
+            task.wait(Step.Duration / Chunks)
+            if Removed then break end
+            if Step.Name == "Checking Game" and k == 1 then
+                local c = check()
+                if c == false then
+                    Failed = true
+                    StepTexts[i].Color = RED
+                    StepTexts[i].Text = "[!!] " .. Step.Name
+                    StatusText.Color = RED
+                    StatusText.Text = "Check failed: " .. tostring(getgenv().failreasontext or "unknown")
+                    getgenv().finishedloader = false
+                    getgenv().loadererror = true
+                    task.wait(3.0)
+                    StatusText.Text = "Hydrogen will exit now."
+                    task.wait(2.0)
+                    RemoveAll()
+                    return
+                end
             end
-        elseif Step.Name == "Authenticating" then
-            task.wait(0.3)
-        elseif Step.Name == "Applying Settings" then
-            task.wait(0.25)
         end
         if Removed then break end
         StepTexts[i].Color = GREEN
@@ -376,16 +390,17 @@ function CreateLoader(Title, WindowSize)
     end
 
     if not Removed then
+        ActiveIndex = 0
+        DescText.Text = "Ready"
         StatusText.Color = GREEN
-        StatusText.Text = "Finished"
-        ActiveIndex = Total
+        StatusText.Text = "Готово"
         TargetProgress = Total
-        task.wait(0.9)
+        task.wait(0.8)
         RemoveAll()
     end
 end
 
-CreateLoader("Hydrogen", Vector2.new(360, 450))
+CreateLoader("Hydrogen", Vector2.new(380, 470))
 end
 
 function Library:RegisterAccentGradient(Gradient)

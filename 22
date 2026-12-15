@@ -186,6 +186,8 @@ function CreateLoader(Title, WindowSize)
     end
 
     -- plain light-black background, no borders, no glow
+    -- drawn twice (Transparency 0 and 1) so it is solid in any executor
+    AddSquare(Vector2.new(MX, MY), WindowSize, Color3.fromHex("#17171c"), 0)
     AddSquare(Vector2.new(MX, MY), WindowSize, Color3.fromHex("#17171c"), 1)
     local TopLine = AddSquare(Vector2.new(MX + 22, MY + 36), Vector2.new(WindowSize.X - 44, 1), ACCENT, 0.85)
 

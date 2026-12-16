@@ -5356,7 +5356,7 @@ end;
 
 function Library:Watermark(Opts)
 	Opts = typeof(Opts) == "table" and Opts or {};
-	local Text = tostring(Opts.Text or Opts.Title or "Networph");
+	local Text = tostring(Opts.Text or Opts.Title or "OriginHub");
 
 	local Gui = self:CreateInstance("ScreenGui", {
 		Name = "Watermark";
@@ -6586,7 +6586,7 @@ function Library:SettingsWindow(Opts)
 			
 				local Opts = Library.Flags.WatermarkOpts or {};
 				local Parts = {};
-				if Opts.Title              then table.insert(Parts, "Hydrogen") end;
+				if Opts.Title              then table.insert(Parts, "OriginHub") end;
 				if Opts.Fps                then table.insert(Parts, Fps .. " fps") end;
 				if Opts.Ping and LP        then table.insert(Parts, math.round(LP:GetNetworkPing() * 1000) .. " ms") end;
 				if Opts["Game Name"]       then table.insert(Parts, GameName) end;
